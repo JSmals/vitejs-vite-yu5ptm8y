@@ -109,6 +109,7 @@ function saveManualOverrides(o: Record<number, Partial<Factor>>) {
 async function fetchFredSeries(id: string, key: string): Promise<{ value: number; date: string } | null> {
   try {
     const url = `https://corsproxy.io/?${encodeURIComponent(`https://api.stlouisfed.org/fred/series/observations?series_id=${id}&api_key=${key}&file_type=json&sort_order=desc&limit=5`)}`;
+    const res = await fetch(url);
     if (!res.ok) return null;
     const json = await res.json();
     for (const obs of json.observations || []) { if (obs.value && obs.value !== ".") return { value: parseFloat(obs.value), date: obs.date }; }
@@ -128,17 +129,6 @@ function useNews() {
     try {
       const apiKey = import.meta.env.VITE_NEWS_API_KEY;
       if (!apiKey) throw new Error("No news API key");
-
-      const TRUSTED_DOMAINS = [
-        "reuters.com", "bloomberg.com", "cnbc.com", "ft.com",
-        "wsj.com", "marketwatch.com", "investing.com", "kitco.com",
-        "tradingeconomics.com", "financialtimes.com", "barrons.com",
-        "seekingalpha.com", "zerohedge.com", "goldprice.org",
-        "mining.com", "bullionvault.com", "spglobal.com",
-        "bbc.com", "apnews.com", "aljazeera.com"
-      ];
-
-      const GOLD_KEYWORDS = ["gold price", "gold prices", "xau", "bullion", "gold market", "gold futures", "gold trading", "gold demand", "gold supply", "gold reserve", "gold etf", "gold mining", "precious metal", "safe-haven", "gold rally", "gold drops", "gold falls", "gold surges", "gold rises", "spot gold", "ounce", "gold forecast", "gold analysis", "gold outlook", "gold investor", "gold bar", "gold coin", "central bank gold", "gold standard", "inflation gold", "rate cut gold", "gold hits", "gold climbs", "gold slips", "gold edges", "gold steady", "gold holds", "gold retreats", "gold gains", "gold losses"];
       const EXCLUDE_KEYWORDS = ["gold coast", "golden state", "gold medal", "golden globe", "goldfish", "golden gate", "marigold", "golden retriever", "gold rush tv", "olympic gold", "wow classic", "world of warcraft", "video game", "gaming", "fifa", "fortnite", "minecraft", "sandals", "jewelry", "jewellery", "fashion", "shoes", "dress", "outfit", "wedding", "necklace", "bracelet", "earring", "cardi b", "kardashian", "celebrity"];
 
       const res = await fetch(`https://newsdata.io/api/1/latest?apikey=${apiKey}&q=gold%20price&language=en&size=10`);
@@ -246,7 +236,6 @@ function useGoldPrice() {
   const [priceHistory, setPriceHistory] = useState<PricePoint[]>(HISTORICAL_PRICES);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const historyLoaded = useRef(false);
 
   // Load hard coded data
   
