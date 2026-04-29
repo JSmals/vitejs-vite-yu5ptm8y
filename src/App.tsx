@@ -131,7 +131,7 @@ function useNews() {
       if (!apiKey) throw new Error("No news API key");
       const EXCLUDE_KEYWORDS = ["gold coast", "golden state", "gold medal", "golden globe", "goldfish", "golden gate", "marigold", "golden retriever", "gold rush tv", "olympic gold", "wow classic", "world of warcraft", "video game", "gaming", "fifa", "fortnite", "minecraft", "sandals", "jewelry", "jewellery", "fashion", "shoes", "dress", "outfit", "wedding", "necklace", "bracelet", "earring", "cardi b", "kardashian", "celebrity"];
 
-      const res = await fetch(`https://newsdata.io/api/1/latest?apikey=${apiKey}&q=gold%20price&language=en&size=10`);
+      const res = await fetch(`https://newsdata.io/api/1/latest?apikey=${apiKey}&q=gold%20price&language=en&country=us,gb,nl&size=10`);
       if (!res.ok) throw new Error(`News API error: ${res.status}`);
       const json = await res.json();
 
